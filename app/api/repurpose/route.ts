@@ -1,22 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import OpenAI from 'openai';
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
-
 export async function POST(request: NextRequest) {
   try {
+    if (!process.env.OPENAI_API_KEY) {
+      return NextResponse.json({
+        error: 'OpenAI API key not configured. Add OPENAI_API_KEY to environment.'
+      }, { status: 500 });
+    }
+
+    const openai = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY,
+    });
+
     const { content, platforms, brandVoice } = await request.json();
 
     if (!content || !platforms || platforms.length === 0) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
-    }
-
-    if (!process.env.OPENAI_API_KEY) {
-      return NextResponse.json({ 
-        error: 'OpenAI API key not configured. Add OPENAI_API_KEY to .env.local' 
-      }, { status: 500 });
     }
 
     const platformInstructions: Record<string, string> = {
@@ -58,7 +58,7 @@ ${platforms.map(p => `- ${p}: ${platformInstructions[p] || 'Optimized for the pl
 Return ONLY the JSON object.`;
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini", // Fast and cheap
+      model: "gpt-4o-mini",
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt }
@@ -70,7 +70,6 @@ Return ONLY the JSON object.`;
 
     const result = JSON.parse(completion.choices[0].message.content || '{}');
 
-    // Validate and return
     if (!result.posts || !Array.isArray(result.posts)) {
       throw new Error("Invalid response from AI");
     }
@@ -79,8 +78,8 @@ Return ONLY the JSON object.`;
 
   } catch (error: any) {
     console.error('Repurpose API Error:', error);
-    return NextResponse.json({ 
-      error: error.message || 'Failed to generate content' 
+    return NextResponse.json({
+      error: error.message || 'Failed to generate content'
     }, { status: 500 });
   }
 }

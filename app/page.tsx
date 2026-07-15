@@ -3,10 +3,11 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { 
-  ArrowRight, Check, Copy, Loader2, Sparkles, Users, Zap 
+  ArrowRight, Check, Copy, Loader2, LogIn, Sparkles, Users, Zap 
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
+import { createClient } from '@/lib/supabase/client';
 
 interface Platform {
   id: string;
@@ -196,8 +197,6 @@ export default function RepurposeAI() {
     navigator.clipboard.writeText(content);
     toast.success(`Copied ${platform} post!`);
   };
-
-  const supabase = createClient();
 
   const handleSignIn = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
